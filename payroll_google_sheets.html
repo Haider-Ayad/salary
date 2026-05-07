@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الرواتب - HR وبوابة الموظف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+    tailwind.config={theme:{extend:{fontFamily:{cairo:['Cairo','sans-serif']}}}}
+    </script>
+    <style>
+        :root{--pri:#0d4f3c;--pri-l:#1a7a5a;--pri-d:#072820;--acc:#d4a017;--acc-l:#e6b84d;--bg:#f5f1ea;--brd:#e0d9cc;--txt:#1a1a1a;--mut:#888;--wp:#25D366;--wp-d:#128C7E;--red:#c0392b;--grn:#27ae60}
+        *{font-family:'Cairo',sans-serif;box-sizing:border-box;margin:0;padding:0}
+        body{background:var(--bg);color:var(--txt);min-height:100vh}
+
+        .lpbg{background:linear-gradient(160deg,#072820,#0d4f3c 45%,#1a7a5a);position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+        .lpbg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 15%,rgba(37,211,102,.06) 0%,transparent 50%),radial-gradient(ellipse at 75% 85%,rgba(212,160,23,.05) 0%,transparent 40%)}
+        .lpbg::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M25 25h-1v-1h1v1z'/%3E%3C/g%3E%3C/svg%3E")}
+
+        @keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fi{from{opacity:0}to{opacity:1}}
+        @keyframes si{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+        @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+        @keyframes cp{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+        .afu{animation:fu .5s ease-out both}.afi{animation:fi .4s ease-out both}.asi{animation:si .35s ease-out both}.afl{animation:fl 3s ease-in-out infinite}.acp{animation:cp .3s ease-out}
+
+        .tc{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+        .tt{padding:12px 20px;border-radius:10px;color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:fu .25s ease-out;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.88rem;pointer-events:auto}
+        .tt.ok{background:linear-gradient(135deg,#0d4f3c,#1a7a5a)}.tt.er{background:linear-gradient(135deg,#b91c1c,#dc2626)}.tt.inf{background:linear-gradient(135deg,#1e40af,#3b82f6)}.tt.wp{background:linear-gradient(135deg,#25D366,#128C7E)}
+
+        .mo{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fi .2s;padding:16px}
+        .mc{background:#fff;border-radius:18px;width:100%;max-height:92vh;overflow-y:auto;animation:si .3s;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+
+        .fi{width:100%;padding:10px 14px;border:2px solid var(--brd);border-radius:10px;font-family:'Cairo';font-size:.9rem;transition:all .2s;background:#fafaf7;color:var(--txt)}
+        .fi:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(212,160,23,.1);background:#fff}
+        .fl{display:block;font-weight:600;margin-bottom:4px;color:var(--pri-d);font-size:.85rem}
+
+        .bt{padding:10px 22px;border-radius:10px;font-weight:700;font-family:'Cairo';border:none;cursor:pointer;transition:all .2s;font-size:.9rem;display:inline-flex;align-items:center;gap:7px}
+        .bt:active{transform:scale(.97)}
+        .bt-p{background:linear-gradient(135deg,var(--pri),var(--pri-l));color:#fff}.bt-p:hover{box-shadow:0 4px 15px rgba(13,79,60,.3)}
+        .bt-a{background:linear-gradient(135deg,var(--acc),var(--acc-l));color:var(--pri-d)}.bt-a:hover{box-shadow:0 4px 15px rgba(212,160,23,.3)}
+        .bt-w{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff}.bt-w:hover{box-shadow:0 4px 15px rgba(37,211,102,.3)}
+        .bt-d{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff}.bt-d:hover{box-shadow:0 4px 15px rgba(185,28,28,.3)}
+        .bt-o{background:transparent;border:2px solid var(--brd);color:var(--txt)}.bt-o:hover{border-color:var(--pri);color:var(--pri);background:rgba(13,79,60,.04)}
+        .bt-g{background:#f0f0f0;color:#555;border:2px solid #ddd}.bt-g:hover{background:#e5e5e5}
+        .bt-sm{padding:7px 13px;font-size:.8rem;border-radius:8px}
+
+        .dt{width:100%;border-collapse:separate;border-spacing:0}
+        .dt th{background:var(--pri);color:#fff;padding:12px 13px;font-weight:700;font-size:.8rem;text-align:right}
+        .dt th:first-child{border-radius:0 10px 0 0}.dt th:last-child{border-radius:10px 0 0 0}
+        .dt td{padding:10px 13px;border-bottom:1px solid var(--brd);font-size:.85rem;vertical-align:middle}
+        .dt tr:hover td{background:rgba(212,160,23,.03)}
+
+        .sb{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;cursor:pointer;transition:all .2s;color:rgba(255,255,255,.5);font-weight:600;font-size:.9rem}
+        .sb:hover{background:rgba(255,255,255,.07);color:#fff}.sb.ac{background:rgba(37,211,102,.15);color:#25D366}
+        .sb i{width:18px;text-align:center;font-size:1rem}
+
+        .card{background:#fff;border-radius:14px;border:1px solid var(--brd);transition:all .2s}.card:hover{box-shadow:0 4px 20px rgba(0,0,0,.05)}
+
+        .wp-chat{background:#e5ddd5;border-radius:14px;overflow:hidden}
+        .wp-head{background:#128C7E;padding:12px 16px;display:flex;align-items:center;gap:10px;color:#fff}
+        .wp-body{padding:14px;min-height:100px}
+        .wp-msg{background:#dcf8c6;border-radius:0 10px 10px 10px;padding:10px 14px;font-size:.82rem;line-height:1.8;white-space:pre-wrap;direction:rtl;text-align:right;color:#1a1a1a;max-width:320px;margin-right:auto;position:relative}
+        .wp-msg::before{content:'';position:absolute;top:0;left:-7px;border:7px solid transparent;border-right-color:#dcf8c6}
+        .wp-ft{padding:8px 14px;background:#f0f0f0;text-align:center;font-size:.7rem;color:#999}
+
+        .badge{display:inline-block;padding:2px 10px;border-radius:14px;font-size:.72rem;font-weight:700}
+        .bg-g{background:#e6f5ef;color:#0d4f3c}.bg-r{background:#fef2f2;color:#b91c1c}.bg-y{background:#fdf8e8;color:#92700c}
+
+        .hidden{display:none!important}
+        ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#c4b99a;border-radius:3px}
+
+
+
+        /* ===== بوابة الموظف وكشف الراتب ===== */
+        .emp-card{background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:0 20px 70px rgba(0,0,0,.22)}
+        .emp-pay{background:#fff;border-radius:24px;border:1px solid var(--brd);overflow:hidden;box-shadow:0 18px 50px rgba(7,40,32,.16);direction:rtl;text-align:right}
+        .emp-pay-head{background:linear-gradient(135deg,var(--pri-d),var(--pri),var(--pri-l));color:#fff;padding:22px;position:relative;overflow:hidden}
+        .emp-pay-head::after{content:'';position:absolute;inset:auto -40px -90px auto;width:180px;height:180px;border-radius:50%;background:rgba(212,160,23,.18)}
+        .emp-avatar{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:1.35rem;border:1px solid rgba(255,255,255,.18)}
+        .emp-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px;background:#fbfaf7}
+        .emp-info{border:1px solid var(--brd);border-radius:14px;padding:10px 12px;background:#fff}
+        .emp-info .k{font-size:.72rem;color:#8a8376;margin-bottom:3px}.emp-info .v{font-size:.9rem;font-weight:800;color:var(--pri-d)}
+        .pay-section{padding:16px}.pay-title{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--pri-d);margin-bottom:10px;font-size:.95rem}
+        .pay-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #e7dfd0;font-size:.88rem}.pay-row:last-child{border-bottom:none}
+        .pay-row .lbl{color:#5f5a50}.pay-row .val{font-weight:800;color:#222;direction:ltr;white-space:nowrap}
+        .pay-total{display:flex;align-items:center;justify-content:space-between;border-radius:16px;padding:12px 14px;margin-top:8px;font-weight:900}.pay-total.earn{background:#edf9f3;color:#0d6b4d}.pay-total.ded{background:#fef2f2;color:#b91c1c}
+        .pay-net{margin:0 16px 18px;padding:18px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc-l));color:var(--pri-d);display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 25px rgba(212,160,23,.22)}
+        .pay-net .n{font-size:1.45rem;font-weight:1000;direction:ltr}.pay-empty{padding:22px;text-align:center;color:#9a9286;background:#fff;border-radius:18px;border:1px dashed var(--brd)}
+        @media(max-width:640px){.emp-info-grid{grid-template-columns:1fr}.pay-net{align-items:flex-start;flex-direction:column}.pay-net .n{font-size:1.25rem}}
+
+        @media(max-width:768px){.side{display:none!important}.main{margin-right:0!important}.mob{display:flex!important}.mc{padding:1.2rem;margin:.5rem}}
+    </style>
+</head>
+<body>
+<div class="tc" id="TC"></div>
+
+<!-- ===== تسجيل الدخول ===== -->
+<div id="pgL" class="lpbg">
+    <div class="relative z-10 text-center max-w-sm w-full asi">
+        <div class="afl inline-block mb-5">
+            <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl" style="background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.2)"><i class="fab fa-whatsapp" style="color:#25D366"></i></div>
+        </div>
+        <h1 class="text-white text-2xl font-black mb-1">إرسال الرواتب</h1>
+        <p class="text-white/35 text-sm mb-8">عبر الواتساب للموظفين</p>
+        <div style="background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:2rem">
+            <div class="relative mb-4">
+                <input type="password" id="inP" class="w-full p-4 pr-12 rounded-xl text-white text-center text-lg tracking-widest" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);outline:none" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
+                <i class="fas fa-lock absolute top-1/2 -translate-y-1/2 right-4 text-white/20"></i>
+            </div>
+            <button onclick="doLogin()" class="bt bt-w w-full justify-center py-3 rounded-xl text-base"><i class="fas fa-sign-in-alt"></i> دخول HR</button>
+            <button onclick="openEmpPortal()" class="bt bt-o w-full justify-center py-3 rounded-xl text-base mt-3" style="border-color:rgba(255,255,255,.15);color:#fff;background:rgba(255,255,255,.04)"><i class="fas fa-id-card"></i> دخول الموظف بالكود الوظيفي</button>
+            <p class="text-white/15 text-xs mt-4">كلمة مرور HR الافتراضية: admin</p>
+            <div id="cloudLoginBox" class="mt-4 text-xs text-white/35 leading-6" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px">
+                <div id="cloudState"><i class="fas fa-cloud"></i> لم يتم ربط Google Sheet بعد</div>
+                <button onclick="showSetupHint()" class="underline text-white/60 mt-1">طريقة الربط</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ===== بوابة الموظف ===== -->
+<div id="pgEmp" class="lpbg hidden">
+    <div class="relative z-10 w-full max-w-3xl asi">
+        <div class="flex items-center justify-between mb-5 gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl" style="background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.2);color:#25D366"><i class="fas fa-id-card"></i></div>
+                <div><h1 class="text-white text-xl font-black">بوابة الموظف</h1><p class="text-white/35 text-xs">عرض قصاصة الراتب بالكود الوظيفي</p></div>
+            </div>
+            <button onclick="empBack()" class="bt bt-o bt-sm" style="border-color:rgba(255,255,255,.18);color:#fff;background:rgba(255,255,255,.04)"><i class="fas fa-arrow-right"></i> رجوع</button>
+        </div>
+
+        <div class="emp-card p-5 mb-5">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <div class="md:col-span-2">
+                    <label class="text-white/80 text-sm font-bold mb-1 block">الكود / الرقم الوظيفي</label>
+                    <input type="text" id="empCode" class="w-full p-3 rounded-xl text-white text-center text-lg tracking-widest" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);outline:none" placeholder="مثال: 12325" onkeydown="if(event.key==='Enter')employeeLookup()">
+                </div>
+                <div>
+                    <label class="text-white/80 text-sm font-bold mb-1 block">الشهر</label>
+                    <select id="empM" class="fi"></select>
+                </div>
+                <div>
+                    <label class="text-white/80 text-sm font-bold mb-1 block">السنة</label>
+                    <select id="empY" class="fi"></select>
+                </div>
+            </div>
+            <button onclick="employeeLookup()" class="bt bt-w w-full justify-center mt-4 py-3"><i class="fas fa-receipt"></i> عرض قصاصة الراتب</button>
+            <p class="text-white/30 text-xs text-center mt-3">يتم جلب قصاصة الراتب مباشرة من Google Sheet بعد أن يقوم HR برفعها أو حفظها.</p>
+        </div>
+
+        <div id="empResult"></div>
+    </div>
+</div>
+
+<!-- ===== لوحة التحكم ===== -->
+<div id="pgD" class="hidden">
+    <div class="mob fixed top-0 left-0 right-0 z-50 p-2 gap-2 overflow-x-auto" style="display:none;background:var(--pri-d)">
+        <button onclick="sw('em')" class="bt bt-sm bt-o text-white border-white/20 flex-shrink-0" data-t="em"><i class="fas fa-users"></i></button>
+        <button onclick="sw('sa')" class="bt bt-sm bt-o text-white border-white/20 flex-shrink-0" data-t="sa"><i class="fas fa-money-bill"></i></button>
+        <button onclick="sw('ws')" class="bt bt-sm bt-o text-white border-white/20 flex-shrink-0" data-t="ws"><i class="fab fa-whatsapp"></i></button>
+        <button onclick="sw('st')" class="bt bt-sm bt-o text-white border-white/20 flex-shrink-0" data-t="st"><i class="fas fa-cog"></i></button>
+        <button onclick="doOut()" class="bt bt-sm bt-d flex-shrink-0"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+    <aside class="side fixed top-0 right-0 h-screen w-60 z-40 flex flex-col p-4" style="background:linear-gradient(to bottom,var(--pri-d),var(--pri))">
+        <div class="flex items-center gap-2 mb-8">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(37,211,102,.15)"><i class="fab fa-whatsapp" style="color:#25D366;font-size:1.1rem"></i></div>
+            <div><h3 class="text-white font-bold text-sm" id="sbN">الشركة</h3><p class="text-white/30 text-xs">إدارة الرواتب</p></div>
+        </div>
+        <nav class="flex-1 space-y-1">
+            <div class="sb ac" data-t="em" onclick="sw('em')"><i class="fas fa-users"></i><span>الموظفون</span></div>
+            <div class="sb" data-t="sa" onclick="sw('sa')"><i class="fas fa-money-bill"></i><span>الرواتب</span></div>
+            <div class="sb" data-t="ws" onclick="sw('ws')"><i class="fab fa-whatsapp"></i><span>إرسال واتساب</span></div>
+            <div class="sb" data-t="st" onclick="sw('st')"><i class="fas fa-cog"></i><span>الإعدادات</span></div>
+        </nav>
+        <div class="pt-3 border-t border-white/10"><div class="sb" onclick="doOut()"><i class="fas fa-sign-out-alt"></i><span>خروج</span></div></div>
+    </aside>
+
+    <main class="main mr-60 p-5 min-h-screen" style="margin-right:240px">
+        <!-- الموظفين -->
+        <div id="tEm" class="tab afi">
+            <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+                <div><h2 class="text-lg font-bold" style="color:var(--pri-d)">إدارة الموظفين</h2><p class="text-xs text-gray-400 mt-1">أضف رقم الواتساب لكل موظف</p></div>
+                <button onclick="openEM()" class="bt bt-p bt-sm"><i class="fas fa-plus"></i> إضافة موظف</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-5">
+                <div class="card p-4"><div class="flex items-center gap-2"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(13,79,60,.06);color:var(--pri)"><i class="fas fa-users"></i></div><div><p class="text-lg font-black" style="color:var(--pri-d)" id="s1">0</p><p class="text-xs text-gray-400">الموظفون</p></div></div></div>
+                <div class="card p-4"><div class="flex items-center gap-2"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(37,211,102,.08);color:#25D366"><i class="fab fa-whatsapp"></i></div><div><p class="text-lg font-black" style="color:var(--wp-d)" id="s2">0</p><p class="text-xs text-gray-400">لديهم رقم</p></div></div></div>
+                <div class="card p-4"><div class="flex items-center gap-2"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(212,160,23,.08);color:var(--acc)"><i class="fas fa-money-bill-wave"></i></div><div><p class="text-lg font-black" style="color:#92700c" id="s3">0</p><p class="text-xs text-gray-400">إجمالي الرواتب</p></div></div></div>
+            </div>
+            <div class="card overflow-hidden">
+                <div class="p-3 border-b flex items-center gap-2" style="border-color:var(--brd)"><i class="fas fa-search text-gray-300 text-sm"></i><input type="text" id="srcE" class="flex-1 bg-transparent border-none outline-none text-sm" placeholder="بحث..." oninput="rEmps()"></div>
+                <div class="overflow-x-auto"><table class="dt"><thead><tr><th>الرقم</th><th>الاسم</th><th>القسم</th><th>الوظيفة</th><th>رقم الواتساب</th><th>إجراءات</th></tr></thead><tbody id="tbE"></tbody></table></div>
+                <div id="emN" class="hidden p-8 text-center text-gray-300"><i class="fas fa-inbox text-2xl mb-2"></i><p class="text-sm">لا يوجد موظفون</p></div>
+            </div>
+        </div>
+
+        <!-- الرواتب -->
+        <div id="tSa" class="tab hidden">
+            <div class="mb-5"><h2 class="text-lg font-bold" style="color:var(--pri-d)">إدخال الرواتب</h2><p class="text-xs text-gray-400 mt-1">حدد الشهر ثم اضغط على اسم الموظف أو زر تعديل الإدخالات لفتح الفورمة</p></div>
+            <div class="card p-4 mb-4">
+                <div class="flex items-end gap-3 flex-wrap">
+                    <div class="flex-1 min-w-[120px]"><label class="fl">الشهر</label><select id="sM" class="fi" onchange="rSals()"></select></div>
+                    <div class="flex-1 min-w-[120px]"><label class="fl">السنة</label><select id="sY" class="fi" onchange="rSals()"></select></div>
+                    <button onclick="saveAS()" class="bt bt-a bt-sm"><i class="fas fa-save"></i> حفظ الكل</button>
+                    <button onclick="downloadSalaryTemplate()" class="bt bt-o bt-sm"><i class="fas fa-file-download"></i> تحميل قالب Excel</button>
+                    <label class="bt bt-o bt-sm cursor-pointer"><i class="fas fa-file-import"></i> استيراد Excel<input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importSalaryExcel(event)"></label>
+                </div>
+            </div>
+            <div id="salL"></div>
+        </div>
+
+        <!-- إرسال واتساب -->
+        <div id="tWs" class="tab hidden">
+            <div class="mb-5"><h2 class="text-lg font-bold" style="color:var(--pri-d)">إرسال كشوفات واتساب</h2><p class="text-xs text-gray-400 mt-1">فتح WhatsApp Web داخل المتصفح مع الرسالة الجاهزة، مع إرسال جماعي بالنوافذ</p></div>
+            <!-- رقم الشركة -->
+            <div class="card p-4 mb-4">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <i class="fab fa-whatsapp text-xl" style="color:var(--wp)"></i>
+                    <span class="font-bold text-sm" style="color:var(--pri-d)">رقم الشركة:</span>
+                    <input type="text" id="cPh" class="fi flex-1 min-w-[180px]" placeholder="مثال: 9647709630919" dir="ltr" oninput="D.cfg.cPh=this.value;sv()">
+                    <span class="text-xs text-gray-400">بدون +</span>
+                </div>
+            </div>
+            <!-- تعليمات -->
+            <div class="card p-4 mb-4" style="background:linear-gradient(135deg,rgba(37,211,102,.04),rgba(18,140,126,.04));border-color:rgba(37,211,102,.15)">
+                <h4 class="font-bold text-sm mb-2 flex items-center gap-2" style="color:var(--wp-d)"><i class="fas fa-lightbulb"></i> طريقة الإرسال الصحيحة:</h4>
+                <ol class="text-xs text-gray-500 space-y-1 list-decimal list-inside">
+                    <li>زر <strong>فتح واتساب</strong> صار يفتح محادثة الموظف مع نص الراتب جاهز</li>
+                    <li>زر <strong>إرسال جماعي</strong> يفتح عدة نوافذ واتساب دفعة واحدة بعدد الموظفين المؤهلين</li>
+                    <li>كل نافذة تُجهز برسالة راتب الموظف حسب التأخير الذي تحدده بين نافذة وأخرى</li>
+                    <li>المتصفح يقدر يجهز الرسالة ويفتح الشات فقط، لكن <strong>الضغط على Enter داخل واتساب تلقائياً غير ممكن من HTML عادي</strong></li>
+                    <li>إذا منع المتصفح النوافذ، فعّل السماح بـ <strong>pop-ups</strong> للموقع</li>
+                </ol>
+            </div>
+            <!-- إرسال جماعي -->
+            <div class="card p-4 mb-4">
+                <div class="flex items-end gap-3 flex-wrap">
+                    <div class="min-w-[180px]">
+                        <label class="fl">التأخير بين الرسائل (ثانية)</label>
+                        <input type="number" id="bulkDelay" class="fi" min="1" value="8">
+                    </div>
+                    <button onclick="startBulkSend()" class="bt bt-w bt-sm"><i class="fas fa-paper-plane"></i> إرسال جماعي</button>
+                    <button onclick="stopBulkSend()" class="bt bt-d bt-sm"><i class="fas fa-stop"></i> إيقاف</button>
+                    <button onclick="sendCurrentBulkNow()" class="bt bt-a bt-sm"><i class="fas fa-forward"></i> التالي الآن</button>
+                </div>
+                <div class="mt-3 text-xs text-gray-500 space-y-1">
+                    <p id="bulkStatus">الحالة: غير نشط</p>
+                    <p id="bulkHint">يفتح كل النوافذ فوراً من نفس ضغطة الزر، ثم كل نافذة تنتظر داخلياً قبل الانتقال إلى واتساب. إذا لم تظهر النوافذ فعّل السماح بالنوافذ المنبثقة.</p>
+                </div>
+            </div>
+            <!-- قائمة -->
+            <div class="card overflow-hidden">
+                <div class="p-3 border-b flex items-center gap-2" style="border-color:var(--brd)"><i class="fab fa-whatsapp" style="color:var(--wp)"></i><span class="font-bold text-sm" style="color:var(--pri-d)">الموظفون</span></div>
+                <div id="wsL"></div>
+            </div>
+        </div>
+
+        <!-- الإعدادات -->
+        <div id="tSt" class="tab hidden">
+            <div class="mb-5"><h2 class="text-lg font-bold" style="color:var(--pri-d)">الإعدادات</h2></div>
+            <div class="grid gap-4 max-w-lg">
+                <div class="card p-5">
+                    <h3 class="font-bold text-sm mb-4 flex items-center gap-2"><i class="fas fa-building" style="color:var(--acc)"></i> عام</h3>
+                    <div class="space-y-3">
+                        <div><label class="fl">اسم الشركة</label><input type="text" id="cfgN" class="fi"></div>
+                        <div><label class="fl">العملة</label><select id="cfgC" class="fi"><option value="د.ج">دينار جزائري</option><option value="د.ع">دينار عراقي</option><option value="ر.س">ريال سعودي</option><option value="د.إ">درهم إماراتي</option><option value="د.م">درهم مغربي</option><option value="ج.م">جنيه مصري</option><option value="ر.ي">ريال يمني</option><option value="د.ت">دينار تونسي</option><option value="د.ك">دينار كويتي</option><option value="ر.ق">ريال قطري</option><option value="ر.ع">ريال عماني</option><option value="د.ب">دينار بحريني</option></select></div>
+                        <div><label class="fl">رقم واتساب الشركة</label><input type="text" id="cfgPh" class="fi" placeholder="9647709630919" dir="ltr"></div>
+                        <div><label class="fl">كلمة المرور الجديدة</label><input type="password" id="cfgPw" class="fi" placeholder="اتركه فارغاً"></div>
+                        <button onclick="svCfg()" class="bt bt-p bt-sm"><i class="fas fa-save"></i> حفظ</button>
+                    </div>
+                </div>
+                <div class="card p-5">
+                    <h3 class="font-bold text-sm mb-4 flex items-center gap-2"><i class="fab fa-google" style="color:var(--wp)"></i> ربط Google Sheet أونلاين</h3>
+                    <div class="space-y-3">
+                        <div><label class="fl">رابط Google Apps Script Web App</label><input type="url" id="gsUrl" class="fi" placeholder="https://script.google.com/macros/s/AKfycbyZhO94z8CN_ZuCcJXW-7c4Qm9mh_79yK8eX-KnLx7kxY_7X9fENx7khXyNEbkIr531GA/exec" dir="ltr"><p class="text-xs text-gray-400 mt-1">الصق الرابط بعد نشر Apps Script كـ Web App. سيتم حفظ الرابط على هذا الجهاز فقط، أما البيانات كلها ستكون في Google Sheet.</p></div>
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="saveCloudUrl()" class="bt bt-p bt-sm"><i class="fas fa-link"></i> حفظ الرابط</button>
+                            <button onclick="testCloud()" class="bt bt-o bt-sm"><i class="fas fa-cloud-arrow-down"></i> اختبار / سحب البيانات</button>
+                            <button onclick="forceSaveCloud()" class="bt bt-a bt-sm"><i class="fas fa-cloud-arrow-up"></i> رفع البيانات الحالية</button>
+                        </div>
+                        <p id="gsStatus" class="text-xs text-gray-400">الحالة: غير مربوط</p>
+                    </div>
+                </div>
+                <div class="card p-5">
+                    <h3 class="font-bold text-sm mb-3 flex items-center gap-2"><i class="fas fa-database" style="color:var(--pri)"></i> النسخ الاحتياطي المحلي JSON</h3>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="expD()" class="bt bt-o bt-sm"><i class="fas fa-download"></i> تصدير</button>
+                        <label class="bt bt-o bt-sm cursor-pointer"><i class="fas fa-upload"></i> استيراد<input type="file" accept=".json" class="hidden" onchange="impD(event)"></label>
+                        <button onclick="clrD()" class="bt bt-d bt-sm"><i class="fas fa-trash"></i> مسح الكل</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- مودال موظف -->
+<div id="mE" class="mo hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="mc" style="max-width:640px;padding:1.5rem">
+        <div class="flex items-center justify-between mb-4"><h3 class="font-bold" style="color:var(--pri-d)" id="mET">إضافة موظف</h3><button onclick="document.getElementById('mE').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 text-sm"><i class="fas fa-times"></i></button></div>
+        <input type="hidden" id="eEd">
+        <div class="grid grid-cols-2 gap-3">
+            <div><label class="fl">الرقم الوظيفي *</label><input type="text" id="eId" class="fi" placeholder="12325"></div>
+            <div><label class="fl">الاسم *</label><input type="text" id="eNm" class="fi" placeholder="محمد مصطفى"></div>
+            <div><label class="fl">القسم *</label><input type="text" id="eDp" class="fi" placeholder="المالي"></div>
+            <div><label class="fl">الوظيفة *</label><input type="text" id="ePs" class="fi" placeholder="محاسب"></div>
+            <div><label class="fl">تاريخ التعيين</label><input type="date" id="eDt" class="fi"></div>
+            <div><label class="fl">الراتب الأساسي *</label><input type="number" id="eBs" class="fi" placeholder="0" min="0"></div>
+            <div><label class="fl">بدل السكن</label><input type="number" id="eHo" class="fi" value="0" min="0"></div>
+            <div><label class="fl">بدل النقل</label><input type="number" id="eTr" class="fi" value="0" min="0"></div>
+            <div><label class="fl">بدل طبيعة العمل</label><input type="number" id="eNa" class="fi" value="0" min="0"></div>
+            <div><label class="fl">التأمينات</label><input type="number" id="eIn" class="fi" value="0" min="0"></div>
+            <div class="col-span-2"><label class="fl">رقم الواتساب * (بدون +)</label><input type="text" id="eWp" class="fi" placeholder="9647709630919" dir="ltr"><p class="text-xs text-gray-400 mt-1">الرقم الدولي الكامل بدون + (مثال: 9647709630919)</p></div>
+        </div>
+        <div class="flex gap-2 mt-4 justify-end"><button onclick="document.getElementById('mE').classList.add('hidden')" class="bt bt-o bt-sm">إلغاء</button><button onclick="svE()" class="bt bt-p bt-sm"><i class="fas fa-save"></i> حفظ</button></div>
+    </div>
+</div>
+
+<!-- مودال راتب -->
+<div id="mS" class="mo hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="mc" style="max-width:620px;padding:1.5rem">
+        <div class="flex items-center justify-between mb-4"><h3 class="font-bold" style="color:var(--pri-d)" id="mST">الراتب</h3><button onclick="document.getElementById('mS').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 text-sm"><i class="fas fa-times"></i></button></div>
+        <input type="hidden" id="sEi">
+        <div class="rounded-xl p-3 mb-4 flex items-center gap-2" style="background:var(--bg)"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(13,79,60,.06);color:var(--pri)"><i class="fas fa-user text-sm"></i></div><div><p class="font-bold text-sm" style="color:var(--pri-d)" id="sEn"></p><p class="text-xs text-gray-400" id="sEi2"></p></div></div>
+        <div class="grid grid-cols-2 gap-4">
+            <div><h4 class="font-bold text-sm mb-2 flex items-center gap-1" style="color:var(--pri)"><i class="fas fa-plus-circle text-green-500 text-xs"></i> استحقاقات</h4><div class="space-y-2"><div><label class="fl">ساعات إضافية</label><input type="number" id="sOv" class="fi" value="0" min="0"></div><div><label class="fl">مكافأة</label><input type="number" id="sBo" class="fi" value="0" min="0"></div><div><label class="fl">عمولة</label><input type="number" id="sCo" class="fi" value="0" min="0"></div><div><label class="fl">منح أخرى</label><input type="number" id="sOe" class="fi" value="0" min="0"></div></div></div>
+            <div><h4 class="font-bold text-sm mb-2 flex items-center gap-1" style="color:var(--pri)"><i class="fas fa-minus-circle text-red-400 text-xs"></i> خصومات</h4><div class="space-y-2"><div><label class="fl">ضريبة</label><input type="number" id="sTx" class="fi" value="0" min="0"></div><div><label class="fl">خصم غياب</label><input type="number" id="sAb" class="fi" value="0" min="0"></div><div><label class="fl">سلفة</label><input type="number" id="sAd" class="fi" value="0" min="0"></div><div><label class="fl">قسط قرض</label><input type="number" id="sLo" class="fi" value="0" min="0"></div><div><label class="fl">خصومات أخرى</label><input type="number" id="sOd" class="fi" value="0" min="0"></div></div></div>
+        </div>
+        <div class="flex gap-2 mt-4 justify-end"><button onclick="document.getElementById('mS').classList.add('hidden')" class="bt bt-o bt-sm">إلغاء</button><button onclick="svS()" class="bt bt-a bt-sm"><i class="fas fa-save"></i> حفظ</button></div>
+    </div>
+</div>
+
+<!-- مودال معاينة واتساب -->
+<div id="mW" class="mo hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="mc" style="max-width:400px;padding:0;overflow:hidden">
+        <div style="background:var(--pri-d);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+            <h3 class="font-bold text-white text-sm">معاينة الرسالة</h3>
+            <button onclick="document.getElementById('mW').classList.add('hidden')" class="w-7 h-7 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 text-xs"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="wp-chat" style="border-radius:0">
+            <div class="wp-head">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs"><i class="fas fa-building"></i></div>
+                <div><p class="font-bold text-sm" id="wvN">الشركة</p><p class="text-xs text-white/60" id="wvP">+</p></div>
+            </div>
+            <div class="wp-body"><div class="wp-msg" id="wvM"></div></div>
+            <div class="wp-ft">واتساب</div>
+        </div>
+        <div style="padding:14px;background:#f5f5f5" class="flex flex-col gap-2">
+            <button onclick="cpMsg()" class="bt bt-a w-full justify-center" id="cpBtn"><i class="fas fa-copy"></i> نسخ الرسالة</button>
+            <button onclick="opWA()" class="bt bt-w w-full justify-center" id="waBtn"><i class="fab fa-whatsapp"></i> فتح واتساب</button>
+            <p class="text-xs text-gray-400 text-center">1) انسخ الرسالة  2) افتح واتساب  3) الصقها وأرسل</p>
+        </div>
+    </div>
+</div>
+
+<script>
+var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var dC={name:'شركة فستفة',cur:'د.ع',pass:'admin',cPh:'9647709630919'};
+var D={em:[],sa:[],cfg:JSON.parse(JSON.stringify(dC))};
+var pvId=null,pvMsg='';
+var bulkTimer=null,bulkQueue=[],bulkIndex=-1,bulkDelaySec=8,bulkWindowRefs=[];
+
+/* تخزين أونلاين عبر Google Sheet */
+var DEFAULT_GS_URL='https://script.google.com/macros/s/AKfycbyZhO94z8CN_ZuCcJXW-7c4Qm9mh_79yK8eX-KnLx7kxY_7X9fENx7khXyNEbkIr531GA/exec';
+var GS_URL=localStorage.getItem('pr_gs_url')||DEFAULT_GS_URL;
+var lastAdminPass='';
+var saveTimer=null;
+var isSavingCloud=false;
+
+function setCloudStatus(msg,type){
+    var a=document.getElementById('gsStatus'),b=document.getElementById('cloudState');
+    var t=type||'inf';
+    var html='<i class="fas fa-cloud"></i> '+msg;
+    if(a){a.textContent='الحالة: '+msg;a.style.color=t==='ok'?'#0d4f3c':(t==='er'?'#b91c1c':'#888')}
+    if(b){b.innerHTML=html;b.style.color=t==='ok'?'#25D366':(t==='er'?'#fca5a5':'rgba(255,255,255,.45)')}
+}
+function showSetupHint(){toast('افتح ملف التعليمات المرفق، انسخ كود Apps Script، ثم الصق رابط Web App في الإعدادات','inf')}
+function saveCloudUrl(){
+    var inp=document.getElementById('gsUrl');
+    var u=(inp?inp.value:GS_URL||'').trim();
+    if(!u||u.indexOf('script.google.com')===-1){toast('الصق رابط Google Apps Script Web App الصحيح','er');return false}
+    GS_URL=u;localStorage.setItem('pr_gs_url',GS_URL);setCloudStatus('تم حفظ رابط Google Sheet','ok');toast('تم حفظ رابط الربط','ok');return true;
+}
+async function apiCall(payload){
+    if(!GS_URL)throw new Error('لم يتم إدخال رابط Google Apps Script');
+    var res=await fetch(GS_URL,{method:'POST',redirect:'follow',body:JSON.stringify(payload)});
+    var txt=await res.text();
+    try{return JSON.parse(txt)}catch(e){throw new Error('رد غير مفهوم من Apps Script: '+txt.slice(0,120))}
+}
+function applyCloudData(data){
+    D.em=Array.isArray(data.em)?data.em:[];
+    D.sa=Array.isArray(data.sa)?data.sa:[];
+    D.cfg=data.cfg||JSON.parse(JSON.stringify(dC));
+    if(document.getElementById('sbN'))document.getElementById('sbN').textContent=D.cfg.name;
+    if(document.getElementById('cPh'))document.getElementById('cPh').value=D.cfg.cPh||'';
+}
+async function loadCloud(pass,showToast){
+    if(!GS_URL){setCloudStatus('غير مربوط','er');return false}
+    try{
+        setCloudStatus('جاري الاتصال بـ Google Sheet...','inf');
+        var out=await apiCall({action:'getAll',pass:pass||lastAdminPass||''});
+        if(!out.ok)throw new Error(out.error||'فشل الاتصال');
+        applyCloudData(out.data||{});
+        setCloudStatus('متصل - آخر تحديث '+new Date().toLocaleTimeString('ar-IQ'),'ok');
+        if(showToast)toast('تم سحب البيانات من Google Sheet','ok');
+        return true;
+    }catch(err){setCloudStatus(err.message,'er');if(showToast)toast(err.message,'er');return false}
+}
+function sv(){
+    if(!GS_URL){toast('اربط Google Sheet أولاً من الإعدادات قبل الحفظ','er');return false}
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){saveCloud(false)},350);
+    return true;
+}
+async function saveCloud(showToast){
+    if(!GS_URL)return false;
+    if(!lastAdminPass){if(showToast!==false)toast('سجل دخول HR أولاً حتى يتم الحفظ على Google Sheet','er');return false}
+    if(isSavingCloud)return false;
+    isSavingCloud=true;
+    try{
+        setCloudStatus('جاري الحفظ على Google Sheet...','inf');
+        var out=await apiCall({action:'saveAll',pass:lastAdminPass,data:{em:D.em,sa:D.sa,cfg:D.cfg}});
+        if(!out.ok)throw new Error(out.error||'فشل الحفظ');
+        setCloudStatus('تم الحفظ على Google Sheet '+new Date().toLocaleTimeString('ar-IQ'),'ok');
+        if(showToast)toast('تم الحفظ أونلاين على Google Sheet','ok');
+        return true;
+    }catch(err){setCloudStatus(err.message,'er');if(showToast!==false)toast('فشل الحفظ: '+err.message,'er');return false}
+    finally{isSavingCloud=false}
+}
+async function forceSaveCloud(){if(saveCloudUrl())await saveCloud(true)}
+async function testCloud(){if(saveCloudUrl()){await loadCloud(lastAdminPass,true);rEmps();rSals();rWs();}}
+function ld(){
+    if(GS_URL){setCloudStatus('رابط محفوظ، سيتم تحميل البيانات عند دخول HR','inf')}
+    else{setCloudStatus('غير مربوط','er')}
+}
+
+/* أدوات */
+function fM(a){return(Number(a)||0).toLocaleString('en-US')+' '+D.cfg.cur}
+function fS(a){return(Number(a)||0).toLocaleString('en-US')}
+function gE(id){id=String(id||'').trim();return D.em.find(function(e){return String(e.id||'').trim()===id})}
+function gSR(eid,m,y){eid=String(eid||'').trim();return D.sa.find(function(r){return String(r.eid||'').trim()===eid&&Number(r.m)===Number(m)&&Number(r.y)===Number(y)})}
+
+function toast(m,t){
+    t=t||'inf';var c=document.getElementById('TC'),e=document.createElement('div');
+    e.className='tt '+({ok:'ok',er:'er',inf:'inf',wp:'wp'}[t]||'inf');
+    var ic={ok:'fa-check-circle',er:'fa-exclamation-circle',inf:'fa-info-circle',wp:'fa-whatsapp'};
+    e.innerHTML='<i class="fas '+(ic[t]||ic.inf)+'"></i><span>'+m+'</span>';
+    c.appendChild(e);setTimeout(function(){e.style.opacity='0';e.style.transform='translateY(-12px)';e.style.transition='all .3s';setTimeout(function(){e.remove()},300)},3000);
+}
+
+function calc(emp,r){
+    var b=Number(emp.bs)||0,h=Number(emp.ho)||0,t=Number(emp.tr)||0,n=Number(emp.na)||0;
+    var ov=Number(r&&r.ov)||0,bo=Number(r&&r.bo)||0,co=Number(r&&r.co)||0,oe=Number(r&&r.oe)||0;
+    var ins=Number(emp.ins)||0,tx=Number(r&&r.tx)||0,ab=Number(r&&r.ab)||0,ad=Number(r&&r.ad)||0,lo=Number(r&&r.lo)||0,od=Number(r&&r.od)||0;
+    var te=b+h+t+n+ov+bo+co+oe,td=ins+tx+ab+ad+lo+od;
+    return{
+        earn:[{l:'الراتب الأساسي',v:b},{l:'بدل السكن',v:h},{l:'بدل النقل',v:t},{l:'بدل طبيعة العمل',v:n},{l:'ساعات إضافية',v:ov},{l:'مكافأة',v:bo},{l:'عمولة',v:co},{l:'منح أخرى',v:oe}],
+        ded:[{l:'التأمينات',v:ins},{l:'ضريبة الدخل',v:tx},{l:'خصم غياب',v:ab},{l:'سلفة',v:ad},{l:'قسط قرض',v:lo},{l:'خصومات أخرى',v:od}],
+        te:te,td:td,net:te-td
+    }
+}
+
+/* بناء رسالة واتساب - بتنسيق بسيط بدون رموز unicode مشكلة */
+function buildMsg(emp,r){
+    var s=calc(emp,r),mn=MN[r.m-1];
+    var jd=emp.jd||'-';
+    if(emp.jd&&emp.jd.indexOf('-')>-1){var p=emp.jd.split('-');jd=p[2]+'/'+p[1]+'/'+p[0]}
+    var ln='________________';
+    var msg='';
+    msg+='*'+D.cfg.name+'*\n';
+    msg+='*كشف الراتب الشهري*\n';
+    msg+=ln+'\n\n';
+    msg+='الاسم: *'+emp.name+'*\n';
+    msg+='الرقم الوظيفي: '+emp.id+'\n';
+    msg+='القسم: '+emp.dp+'\n';
+    msg+='الوظيفة: '+emp.ps+'\n';
+    msg+='تاريخ التعيين: '+jd+'\n';
+    msg+='الشهر: '+mn+' '+r.y+'\n\n';
+    msg+=ln+'\n';
+    msg+='*الاستحقاقات*\n';
+    msg+=ln+'\n';
+    s.earn.forEach(function(i){if(i.v>0)msg+=i.l+': '+fS(i.v)+'\n'});
+    msg+='────────────\n';
+    msg+='*إجمالي الاستحقاقات: '+fS(s.te)+'*\n\n';
+    msg+=ln+'\n';
+    msg+='*الخصومات*\n';
+    msg+=ln+'\n';
+    s.ded.forEach(function(i){if(i.v>0)msg+=i.l+': '+fS(i.v)+'\n'});
+    msg+='────────────\n';
+    msg+='*إجمالي الخصومات: '+fS(s.td)+'*\n\n';
+    msg+=ln+'\n';
+    msg+='*صافي الراتب: '+fM(s.net)+'*\n';
+    msg+=ln+'\n';
+    if(D.cfg.cPh)msg+='\nللتواصل: +'+D.cfg.cPh+'\n';
+    msg+=D.cfg.name+' - قسم الرواتب';
+    return msg;
+}
+
+
+
+/* ===== بوابة الموظف ===== */
+function esc(v){return String(v===undefined||v===null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function openEmpPortal(){
+    document.getElementById('pgL').classList.add('hidden');
+    document.getElementById('pgD').classList.add('hidden');
+    document.getElementById('pgEmp').classList.remove('hidden');
+    initEmpPortalSel();
+    document.getElementById('empCode').focus();
+    document.getElementById('empResult').innerHTML='';
+}
+function empBack(){
+    document.getElementById('pgEmp').classList.add('hidden');
+    document.getElementById('pgD').classList.add('hidden');
+    document.getElementById('pgL').classList.remove('hidden');
+    document.getElementById('empCode').value='';
+    document.getElementById('empResult').innerHTML='';
+}
+function initEmpPortalSel(){
+    var ms=document.getElementById('empM'),ys=document.getElementById('empY'),n=new Date();
+    if(!ms.options.length){MN.forEach(function(m,i){var o=document.createElement('option');o.value=i+1;o.textContent=m;ms.appendChild(o)});ms.value=n.getMonth()+1}
+    if(!ys.options.length){for(var y=n.getFullYear()-3;y<=n.getFullYear()+1;y++){var o=document.createElement('option');o.value=y;o.textContent=y;ys.appendChild(o)}ys.value=n.getFullYear()}
+}
+async function employeeLookup(){
+    var code=(document.getElementById('empCode').value||'').trim();
+    var m=parseInt(document.getElementById('empM').value),y=parseInt(document.getElementById('empY').value);
+    var out=document.getElementById('empResult');
+    if(!code){toast('أدخل الكود الوظيفي','er');out.innerHTML='';return}
+    out.innerHTML='<div class="pay-empty afi"><i class="fas fa-spinner fa-spin text-2xl mb-2"></i><p class="font-bold">جاري البحث في Google Sheet...</p></div>';
+    if(GS_URL){
+        try{
+            var res=await apiCall({action:'lookup',code:code,m:m,y:y});
+            if(!res.ok)throw new Error(res.error||'تعذر البحث');
+            if(!res.emp){out.innerHTML='<div class="pay-empty afi"><i class="fas fa-search text-2xl mb-2"></i><p class="font-bold">لم يتم العثور على موظف بهذا الكود</p><p class="text-xs mt-1">تأكد من الرقم الوظيفي أو اطلب من HR رفع بياناتك.</p></div>';toast('الكود غير موجود','er');return}
+            if(!res.salary){out.innerHTML='<div class="pay-empty afi"><i class="fas fa-file-circle-exclamation text-2xl mb-2"></i><p class="font-bold">لا توجد قصاصة راتب لهذا الشهر</p><p class="text-xs mt-1">الموظف موجود، لكن HR لم يحفظ راتب '+MN[m-1]+' '+y+' بعد.</p></div>';toast('لا يوجد راتب محفوظ للشهر المحدد','er');return}
+            renderEmployeeSlip(res.emp,res.salary);
+            toast('تم عرض قصاصة الراتب من Google Sheet','ok');
+            return;
+        }catch(err){out.innerHTML='<div class="pay-empty afi"><i class="fas fa-triangle-exclamation text-2xl mb-2"></i><p class="font-bold">تعذر الاتصال بقاعدة البيانات</p><p class="text-xs mt-1">'+esc(err.message)+'</p></div>';toast(err.message,'er');return}
+    }
+    var emp=D.em.find(function(e){return String(e.id).trim()===code});
+    if(!emp){out.innerHTML='<div class="pay-empty afi"><i class="fas fa-search text-2xl mb-2"></i><p class="font-bold">لم يتم العثور على موظف بهذا الكود</p><p class="text-xs mt-1">لم يتم ربط Google Sheet بعد.</p></div>';toast('الكود غير موجود','er');return}
+    var r=gSR(emp.id,m,y);
+    if(!r){out.innerHTML='<div class="pay-empty afi"><i class="fas fa-file-circle-exclamation text-2xl mb-2"></i><p class="font-bold">لا توجد قصاصة راتب لهذا الشهر</p></div>';toast('لا يوجد راتب محفوظ للشهر المحدد','er');return}
+    renderEmployeeSlip(emp,r);
+}
+function payRows(items){
+    var rows=items.filter(function(i){return Number(i.v)>0}).map(function(i){return '<div class="pay-row"><span class="lbl">'+esc(i.l)+'</span><span class="val">'+fS(i.v)+'</span></div>'}).join('');
+    return rows || '<div class="text-xs text-gray-400 py-2">لا توجد مبالغ</div>';
+}
+function renderEmployeeSlip(emp,r){
+    var s=calc(emp,r),mn=MN[r.m-1];
+    var jd=emp.jd||'-';
+    if(emp.jd&&emp.jd.indexOf('-')>-1){var p=emp.jd.split('-');jd=p[2]+'/'+p[1]+'/'+p[0]}
+    document.getElementById('empResult').innerHTML=
+    '<div class="emp-pay afi">'+
+        '<div class="emp-pay-head">'+
+            '<div class="relative z-10 flex items-center gap-3">'+
+                '<div class="emp-avatar"><i class="fas fa-user-tie"></i></div>'+
+                '<div class="flex-1">'+
+                    '<p class="text-white/55 text-xs mb-1">'+esc(D.cfg.name)+'</p>'+
+                    '<h2 class="text-xl font-black">قصاصة الراتب الشهرية</h2>'+
+                    '<p class="text-white/70 text-sm mt-1">'+esc(mn)+' '+esc(r.y)+'</p>'+
+                '</div>'+
+            '</div>'+
+        '</div>'+
+        '<div class="emp-info-grid">'+
+            '<div class="emp-info"><p class="k">اسم الموظف</p><p class="v">'+esc(emp.nm)+'</p></div>'+
+            '<div class="emp-info"><p class="k">الرقم الوظيفي</p><p class="v">'+esc(emp.id)+'</p></div>'+
+            '<div class="emp-info"><p class="k">القسم</p><p class="v">'+esc(emp.dp)+'</p></div>'+
+            '<div class="emp-info"><p class="k">الوظيفة</p><p class="v">'+esc(emp.ps)+'</p></div>'+
+            '<div class="emp-info"><p class="k">تاريخ التعيين</p><p class="v">'+esc(jd)+'</p></div>'+
+            '<div class="emp-info"><p class="k">العملة</p><p class="v">'+esc(D.cfg.cur)+'</p></div>'+
+        '</div>'+
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-0">'+
+            '<div class="pay-section"><div class="pay-title"><i class="fas fa-circle-plus text-green-600"></i> الاستحقاقات</div>'+payRows(s.earn)+'<div class="pay-total earn"><span>إجمالي الاستحقاقات</span><span>'+fS(s.te)+'</span></div></div>'+
+            '<div class="pay-section"><div class="pay-title"><i class="fas fa-circle-minus text-red-500"></i> الخصومات</div>'+payRows(s.ded)+'<div class="pay-total ded"><span>إجمالي الخصومات</span><span>'+fS(s.td)+'</span></div></div>'+
+        '</div>'+
+        '<div class="pay-net"><div><p class="text-xs font-bold opacity-70">صافي الراتب المستحق</p><p class="text-sm font-bold">'+esc(emp.nm)+' - '+esc(mn)+' '+esc(r.y)+'</p></div><div class="n">'+fM(s.net)+'</div></div>'+
+        '<div class="px-4 pb-4 -mt-1"><p class="text-xs text-gray-400 text-center">هذه القصاصة للقراءة فقط وتعتمد على آخر بيانات محفوظة من HR.</p></div>'+
+    '</div>';
+    toast('تم عرض قصاصة الراتب','ok');
+}
+
+/* تنقل */
+async function doLogin(){var pw=document.getElementById('inP').value;if(GS_URL){var ok=await loadCloud(pw,false);if(!ok){toast('تعذر الدخول: تحقق من الرابط أو كلمة المرور','er');return}lastAdminPass=pw;document.getElementById('pgL').classList.add('hidden');document.getElementById('pgD').classList.remove('hidden');document.getElementById('sbN').textContent=D.cfg.name;document.getElementById('cPh').value=D.cfg.cPh||'';sw('em');toast('مرحباً بك - متصل بـ Google Sheet','ok');return}if(pw===D.cfg.pass){lastAdminPass=pw;document.getElementById('pgL').classList.add('hidden');document.getElementById('pgD').classList.remove('hidden');document.getElementById('sbN').textContent=D.cfg.name;document.getElementById('cPh').value=D.cfg.cPh||'';sw('st');toast('أدخل رابط Google Apps Script في الإعدادات لإكمال الربط','inf')}else{toast('كلمة المرور خاطئة','er')}}
+function doOut(){document.getElementById('pgD').classList.add('hidden');document.getElementById('pgL').classList.remove('hidden');document.getElementById('inP').value='';toast('تم الخروج','inf')}
+
+function sw(t){
+    document.querySelectorAll('.sb[data-t]').forEach(function(el){el.classList.toggle('ac',el.dataset.t===t)});
+    document.querySelectorAll('.tab').forEach(function(el){el.classList.add('hidden')});
+    var m={em:'tEm',sa:'tSa',ws:'tWs',st:'tSt'};var el=document.getElementById(m[t]);
+    if(el){el.classList.remove('hidden');el.classList.remove('afi');void el.offsetWidth;el.classList.add('afi')}
+    if(t==='em')rEmps();if(t==='sa'){initSel();rSals()}if(t==='ws'){initSel();rWs()}if(t==='st')ldCfg();
+}
+
+/* الموظفين */
+function rEmps(){
+    var s=(document.getElementById('srcE').value||'').toLowerCase();
+    var f=D.em.filter(function(e){return e.nm.toLowerCase().indexOf(s)>-1||e.id.toLowerCase().indexOf(s)>-1});
+    var tb=document.getElementById('tbE'),em=document.getElementById('emN');
+    if(!f.length){tb.innerHTML='';em.classList.remove('hidden')}else{
+        em.classList.add('hidden');
+        tb.innerHTML=f.map(function(e){
+            var wp=e.wp?'<span class="font-mono text-xs" style="color:var(--wp-d)" dir="ltr">'+e.wp+'</span>':'<span class="text-gray-300 text-xs">---</span>';
+            return'<tr><td class="font-mono text-xs">'+e.id+'</td><td class="font-bold text-sm">'+e.nm+'</td><td class="text-xs">'+e.dp+'</td><td class="text-xs">'+e.ps+'</td><td>'+wp+'</td><td><div class="flex gap-1"><button onclick="edE(\''+e.id+'\')" class="bt bt-o bt-sm"><i class="fas fa-edit"></i></button><button onclick="dlE(\''+e.id+'\')" class="bt bt-d bt-sm"><i class="fas fa-trash"></i></button></div></td></tr>'
+        }).join('');
+    }
+    document.getElementById('s1').textContent=D.em.length;
+    document.getElementById('s2').textContent=D.em.filter(function(e){return e.wp}).length;
+    document.getElementById('s3').textContent=fS(D.em.reduce(function(s,e){return s+(Number(e.bs)||0)},0));
+}
+
+function openEM(eid){
+    document.getElementById('mE').classList.remove('hidden');
+    document.getElementById('mET').textContent=eid?'تعديل موظف':'إضافة موظف';
+    document.getElementById('eEd').value=eid||'';
+    if(eid){var e=gE(eid);if(!e)return;document.getElementById('eId').value=e.id;document.getElementById('eId').disabled=true;document.getElementById('eNm').value=e.nm;document.getElementById('eDp').value=e.dp;document.getElementById('ePs').value=e.ps;document.getElementById('eDt').value=e.jd||'';document.getElementById('eBs').value=e.bs;document.getElementById('eHo').value=e.ho||0;document.getElementById('eTr').value=e.tr||0;document.getElementById('eNa').value=e.na||0;document.getElementById('eIn').value=e.ins||0;document.getElementById('eWp').value=e.wp||''}
+    else{document.getElementById('eId').value='';document.getElementById('eId').disabled=false;['eNm','eDp','ePs','eDt','eBs','eWp'].forEach(function(id){document.getElementById(id).value=''});['eHo','eTr','eNa','eIn'].forEach(function(id){document.getElementById(id).value='0'})}
+}
+function edE(id){openEM(id)}
+function dlE(id){var e=gE(id);if(!e)return;if(!confirm('حذف "'+e.nm+'"؟'))return;D.em=D.em.filter(function(x){return x.id!==id});D.sa=D.sa.filter(function(x){return x.eid!==id});sv();rEmps();toast('تم الحذف','ok')}
+
+function svE(){
+    var eid=document.getElementById('eEd').value,id=document.getElementById('eId').value.trim(),nm=document.getElementById('eNm').value.trim(),dp=document.getElementById('eDp').value.trim(),ps=document.getElementById('ePs').value.trim(),jd=document.getElementById('eDt').value,bs=parseFloat(document.getElementById('eBs').value)||0,ho=parseFloat(document.getElementById('eHo').value)||0,tr=parseFloat(document.getElementById('eTr').value)||0,na=parseFloat(document.getElementById('eNa').value)||0,ins=parseFloat(document.getElementById('eIn').value)||0,wp=document.getElementById('eWp').value.trim().replace(/[^0-9]/g,'');
+    if(!id||!nm||!dp||!ps||bs<=0){toast('املأ الحقول المطلوبة','er');return}
+    if(!eid&&gE(id)){toast('الرقم موجود','er');return}
+    var d={id:id,nm:nm,dp:dp,ps:ps,jd:jd,bs:bs,ho:ho,tr:tr,na:na,ins:ins,wp:wp};
+    if(eid){var i=D.em.findIndex(function(x){return x.id===eid});if(i>-1)D.em[i]=d;toast('تم التحديث','ok')}else{D.em.push(d);toast('تمت الإضافة','ok')}
+    sv();document.getElementById('mE').classList.add('hidden');rEmps();
+}
+
+/* الرواتب */
+function initSel(){
+    var ms=document.getElementById('sM'),ys=document.getElementById('sY'),n=new Date();
+    if(!ms.options.length){MN.forEach(function(m,i){var o=document.createElement('option');o.value=i+1;o.textContent=m;ms.appendChild(o)});ms.value=n.getMonth()+1}
+    if(!ys.options.length){for(var y=n.getFullYear()-2;y<=n.getFullYear()+1;y++){var o=document.createElement('option');o.value=y;o.textContent=y;ys.appendChild(o)}ys.value=n.getFullYear()}
+}
+
+function rSals(){
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value,c=document.getElementById('salL');
+    if(!D.em.length){c.innerHTML='<div class="card p-8 text-center text-gray-300"><p class="text-sm">لا يوجد موظفون</p></div>';return}
+    c.innerHTML=D.em.map(function(emp){
+        var r=gSR(emp.id,m,y),s=calc(emp,r),has=!!r;
+        return'<div class="card mb-2 overflow-hidden cursor-pointer transition hover:shadow-md" '+(has?'style="border-color:#bbf7d0"':'')+' onclick="opSM(\''+emp.id+'\')" ondblclick="opSM(\''+emp.id+'\')" title="اضغط أو دبل كليك لتعديل إدخالات الراتب"><div class="flex items-center justify-between p-3 gap-3 flex-wrap"><div class="flex items-center gap-2 min-w-0"><div class="w-9 h-9 rounded-lg '+(has?'text-green-600':'text-gray-300')+' flex items-center justify-center text-sm" '+(has?'style="background:#dcfce7"':'style="background:#f3f4f6"')+'><i class="fas '+(has?'fa-check-circle':'fa-user')+'"></i></div><div class="min-w-0"><p class="font-bold text-sm" style="color:var(--pri-d)">'+emp.nm+' <span class="text-gray-400 font-normal text-xs">('+emp.id+')</span></p><p class="text-xs text-gray-400">'+emp.dp+'</p></div></div><div class="flex items-center gap-2">'+(has?'<p class="font-bold text-sm text-green-700">'+fM(s.net)+'</p>':'<p class="text-gray-300 text-xs">لم يتم الإدخال</p>')+'<button type="button" onclick="event.stopPropagation();opSM(\''+emp.id+'\')" class="bt bt-a bt-sm"><i class="fas fa-pen"></i> تعديل الإدخالات</button></div></div></div>'
+    }).join('');
+}
+
+function opSM(eid){
+    var emp=gE(eid);if(!emp){toast('تعذر العثور على الموظف','er');return}var m=document.getElementById('sM').value,y=document.getElementById('sY').value,r=gSR(eid,m,y);
+    document.getElementById('mS').classList.remove('hidden');
+    document.getElementById('mST').textContent='راتب '+emp.nm+' - '+MN[m-1]+' '+y;
+    document.getElementById('sEi').value=eid;document.getElementById('sEn').textContent=emp.nm;document.getElementById('sEi2').textContent=emp.dp+' | '+emp.ps+' | أساسي: '+fM(emp.bs);
+    document.getElementById('sOv').value=r?r.ov||0:0;document.getElementById('sBo').value=r?r.bo||0:0;document.getElementById('sCo').value=r?r.co||0:0;document.getElementById('sOe').value=r?r.oe||0:0;
+    document.getElementById('sTx').value=r?r.tx||0:0;document.getElementById('sAb').value=r?r.ab||0:0;document.getElementById('sAd').value=r?r.ad||0:0;document.getElementById('sLo').value=r?r.lo||0:0;document.getElementById('sOd').value=r?r.od||0:0;
+}
+
+function svS(){
+    var eid=document.getElementById('sEi').value,m=parseInt(document.getElementById('sM').value),y=parseInt(document.getElementById('sY').value);
+    var r={eid:eid,m:m,y:y,ov:parseFloat(document.getElementById('sOv').value)||0,bo:parseFloat(document.getElementById('sBo').value)||0,co:parseFloat(document.getElementById('sCo').value)||0,oe:parseFloat(document.getElementById('sOe').value)||0,tx:parseFloat(document.getElementById('sTx').value)||0,ab:parseFloat(document.getElementById('sAb').value)||0,ad:parseFloat(document.getElementById('sAd').value)||0,lo:parseFloat(document.getElementById('sLo').value)||0,od:parseFloat(document.getElementById('sOd').value)||0};
+    var i=D.sa.findIndex(function(x){return x.eid===eid&&x.m==m&&x.y==y});
+    if(i>-1)D.sa[i]=r;else D.sa.push(r);
+    sv();document.getElementById('mS').classList.add('hidden');rSals();toast('تم الحفظ','ok');
+}
+
+function saveAS(){
+    var m=parseInt(document.getElementById('sM').value),y=parseInt(document.getElementById('sY').value);
+    D.em.forEach(function(emp){if(!gSR(emp.id,m,y))D.sa.push({eid:emp.id,m:m,y:y,ov:0,bo:0,co:0,oe:0,tx:0,ab:0,ad:0,lo:0,od:0})});
+    sv();rSals();toast('تم حفظ الكل','ok');
+}
+
+/* ===== إرسال واتساب - الطريقة الصحيحة ===== */
+function rWs(){
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    document.getElementById('cPh').value=D.cfg.cPh||'';
+    var c=document.getElementById('wsL');
+
+    if(!D.em.length){c.innerHTML='<div class="p-8 text-center text-gray-300 text-sm">لا يوجد موظفون</div>';return}
+
+    c.innerHTML=D.em.map(function(emp){
+        var r=gSR(emp.id,m,y);
+        var hasWp=!!emp.wp;
+        var hasSal=!!r;
+
+        if(!hasSal){
+            return'<div class="p-3 border-b flex items-center gap-2" style="border-color:var(--brd)"><div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-300 text-sm"><i class="fas fa-user"></i></div><div class="flex-1"><p class="font-bold text-sm text-gray-400">'+emp.nm+'</p><p class="text-xs" style="color:var(--red)">لم يتم إدخال الراتب</p></div></div>';
+        }
+
+        var s=calc(emp,r);
+        return'<div class="p-3 border-b flex items-center gap-2 transition hover:bg-gray-50" style="border-color:var(--brd)">'+
+            '<div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm '+(hasWp?'text-green-600':'text-gray-300')+'" '+(hasWp?'style="background:#dcfce7"':'style="background:#f3f4f6"')+'><i class="fab fa-whatsapp"></i></div>'+
+            '<div class="flex-1 min-w-0"><p class="font-bold text-sm truncate" style="color:var(--pri-d)">'+emp.nm+' <span class="text-gray-400 font-normal text-xs">('+emp.id+')</span></p><p class="text-xs text-gray-400 truncate">'+emp.dp+(hasWp?' | <span dir="ltr" style="color:var(--wp-d)">'+emp.wp+'</span>':' | <span style="color:var(--red)">بدون رقم</span>')+'</p></div>'+
+            '<div class="flex items-center gap-1 flex-shrink-0">'+
+                '<button onclick="pvWP(\''+emp.id+'\')" class="bt bt-g bt-sm" '+(hasWp?'':'disabled style="opacity:.35;cursor:not-allowed"')+' title="معاينة"><i class="fas fa-eye"></i></button>'+
+                '<button onclick="cpOnly(\''+emp.id+'\')" class="bt bt-a bt-sm" '+(hasWp?'':'disabled style="opacity:.35;cursor:not-allowed"')+' title="نسخ"><i class="fas fa-copy"></i></button>'+
+                '<button onclick="goWA(\''+emp.id+'\')" class="bt bt-w bt-sm" '+(hasWp?'':'disabled style="opacity:.35;cursor:not-allowed"')+' title="فتح واتساب"><i class="fab fa-whatsapp"></i></button>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+
+/* معاينة الرسالة */
+function pvWP(eid){
+    var emp=gE(eid);if(!emp||!emp.wp)return;
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    var r=gSR(eid,m,y);if(!r){toast('لم يتم إدخال الراتب','er');return}
+    pvId=eid;
+    pvMsg=buildMsg(emp,r);
+    document.getElementById('wvN').textContent=D.cfg.name;
+    document.getElementById('wvP').textContent=D.cfg.cPh?'+'+D.cfg.cPh:'';
+    document.getElementById('wvM').textContent=pvMsg;
+    document.getElementById('mW').classList.remove('hidden');
+}
+
+/* نسخ الرسالة فقط */
+function cpOnly(eid){
+    var emp=gE(eid);if(!emp||!emp.wp){toast('لا يوجد رقم','er');return}
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    var r=gSR(eid,m,y);if(!r){toast('لم يتم إدخال الراتب','er');return}
+    var msg=buildMsg(emp,r);
+    copyText(msg);
+    toast('تم نسخ رسالة '+emp.nm+' وفتحها ممكن من زر واتساب','wp');
+}
+
+/* نسخ من المعاينة */
+function cpMsg(){
+    if(!pvMsg)return;
+    copyText(pvMsg);
+    var btn=document.getElementById('cpBtn');
+    btn.innerHTML='<i class="fas fa-check"></i> تم النسخ';
+    btn.classList.add('acp');
+    setTimeout(function(){btn.innerHTML='<i class="fas fa-copy"></i> نسخ الرسالة';btn.classList.remove('acp')},1500);
+    toast('تم نسخ الرسالة','wp');
+}
+
+/* فتح واتساب بدون نص - فقط يفتح المحادثة */
+function waUrlFor(eid){
+    var emp=gE(eid);if(!emp||!emp.wp)return'';
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    var r=gSR(eid,m,y);if(!r)return'';
+    return 'https://web.whatsapp.com/send?phone='+emp.wp+'&text='+encodeURIComponent(buildMsg(emp,r));
+}
+
+function openWAWithMsg(eid,targetName,reuseExisting,existingWindow){
+    var emp=gE(eid);if(!emp||!emp.wp){toast('لا يوجد رقم واتساب','er');return false}
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    var r=gSR(eid,m,y);if(!r){toast('لم يتم إدخال الراتب','er');return false}
+    var msg=buildMsg(emp,r);
+    copyText(msg);
+    var url='https://wa.me/'+emp.wp+'?text='+encodeURIComponent(msg);
+    var win=null;
+
+    try{
+        if(existingWindow && !existingWindow.closed){
+            existingWindow.location.href=url;
+            try{existingWindow.focus()}catch(e){}
+            win=existingWindow;
+        }else{
+            win=window.open(url,targetName||'_blank');
+        }
+    }catch(e){
+        win=window.open(url,targetName||'_blank');
+    }
+
+    if(!win){
+        toast('المتصفح منع فتح نافذة واتساب. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى','er');
+        return false;
+    }
+
+    toast('تم تجهيز رسالة '+emp.nm+' في واتساب','wp');
+    return true;
+}
+
+function goWA(eid){
+    openWAWithMsg(eid,'_blank',false,null);
+}
+
+/* فتح واتساب من المعاينة */
+function opWA(){if(!pvId){toast('لا توجد رسالة مفتوحة','er');return}goWA(pvId)}
+function bulkEligibleEmployees(){
+    var m=document.getElementById('sM').value,y=document.getElementById('sY').value;
+    return D.em.filter(function(emp){return !!emp.wp && !!gSR(emp.id,m,y)});
+}
+
+function updateBulkStatus(msg){
+    var el=document.getElementById('bulkStatus');
+    if(el)el.textContent='الحالة: '+msg;
+}
+
+function stopBulkSend(showToast){
+    if(bulkTimer){clearTimeout(bulkTimer);bulkTimer=null}
+    bulkQueue=[];bulkIndex=-1;
+    bulkWindowRefs.forEach(function(w){
+        try{
+            if(w && !w.closed){
+                w.__payrollStop=true;
+            }
+        }catch(e){}
+    });
+    bulkWindowRefs=[];
+    updateBulkStatus('متوقف');
+    if(showToast!==false)toast('تم إيقاف الإرسال الجماعي','inf');
+}
+
+function buildWaitingPage(empName, seconds, url){
+    var safeName=String(empName||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تهيئة واتساب</title><style>body{font-family:Cairo,Arial,sans-serif;background:#f5f1ea;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.box{background:#fff;border:1px solid #e0d9cc;border-radius:16px;padding:24px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}.n{color:#0d4f3c;font-weight:700;font-size:20px;margin-bottom:10px}.t{color:#666;font-size:14px;line-height:1.9}.c{font-size:34px;color:#25D366;font-weight:900;margin:16px 0}</style></head><body><div class="box"><div class="n">واتساب الموظف</div><div class="t">سيتم فتح WhatsApp Web للموظف<br><strong>'+safeName+'</strong></div><div class="c" id="count">'+seconds+'</div><div class="t">لا تغلق هذه النافذة حتى تنتقل لواتساب</div></div><script>window.__payrollStop=false;var s='+seconds+';var url='+JSON.stringify(url)+';var el=document.getElementById("count");if(s<=0){location.href=url;}else{var iv=setInterval(function(){if(window.__payrollStop){clearInterval(iv);document.body.innerHTML="<div style=\"font-family:Cairo,Arial;padding:30px;text-align:center;direction:rtl\">تم إيقاف الإرسال الجماعي</div>";return;}s--;if(el)el.textContent=s>0?s:0;if(s<=0){clearInterval(iv);location.href=url;}},1000);}<'+'/script></body></html>';
+}
+
+function startBulkSend(){
+    var delay=parseInt(document.getElementById('bulkDelay').value,10)||0;
+    if(delay<1){toast('حدد التأخير بثانية واحدة أو أكثر','er');return}
+    var list=bulkEligibleEmployees();
+    if(!list.length){toast('لا يوجد موظفون لديهم رقم وراتب للشهر المحدد','er');return}
+
+    stopBulkSend(false);
+    bulkDelaySec=delay;
+    bulkQueue=list.slice();
+    bulkIndex=0;
+    bulkWindowRefs=[];
+
+    var opened=0;
+    for(var i=0;i<bulkQueue.length;i++){
+        var emp=bulkQueue[i];
+        var url=waUrlFor(emp.id);
+        if(!url)continue;
+
+        var w=window.open('about:blank','_blank');
+        if(!w){
+            toast('المتصفح منع فتح بعض النوافذ. فعّل السماح بالنوافذ المنبثقة ثم أعد المحاولة','er');
+            break;
+        }
+
+        var waitSeconds=i*bulkDelaySec;
+        try{
+            w.document.open();
+            w.document.write(buildWaitingPage(emp.nm,waitSeconds,url));
+            w.document.close();
+        }catch(e){
+            try{w.location.href=url;}catch(err){}
+        }
+        bulkWindowRefs.push(w);
+        opened++;
+    }
+
+    if(!opened){
+        updateBulkStatus('فشل فتح النوافذ');
+        toast('لم يتم فتح أي نافذة. تأكد من السماح بالنوافذ المنبثقة','er');
+        return;
+    }
+
+    updateBulkStatus('تم فتح '+opened+' نافذة مستقلة');
+    toast('تم فتح '+opened+' نافذة مستقلة. كل نافذة ستنتقل إلى WhatsApp Web حسب التأخير المحدد. الإرسال النهائي داخل واتساب يبقى يدوي.','wp');
+}
+
+function sendCurrentBulkNow(){
+    var moved=0;
+    bulkWindowRefs.forEach(function(w,idx){
+        try{
+            if(w && !w.closed && String(w.location.href).indexOf('about:blank')===0){
+                var emp=bulkQueue[idx];
+                if(emp){
+                    var url=waUrlFor(emp.id);
+                    if(url){
+                        w.location.href=url;
+                        moved++;
+                    }
+                }
+            }
+        }catch(e){}
+    });
+    if(!moved){toast('لا توجد نوافذ انتظار حالياً','inf');return}
+    toast('تم إرسال النوافذ المنتظرة إلى واتساب مباشرة','inf');
+}
+/* نسخ النص للحافظة */
+function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+        return navigator.clipboard.writeText(text).catch(function(){fallbackCopy(text)});
+    }else{return Promise.resolve(fallbackCopy(text))}
+}
+function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);
+    return true;
+}
+
+function downloadSalaryTemplate(){
+    var rows=[['employee_id','name','department','position','whatsapp','basic_salary','housing_allowance','transport_allowance','nature_allowance','insurance','overtime','bonus','commission','other_earnings','tax','absence_deduction','advance','loan_installment','other_deductions']];
+    D.em.forEach(function(emp){
+        rows.push([emp.id,emp.nm,emp.dp,emp.ps,emp.wp||'',emp.bs||0,emp.ho||0,emp.tr||0,emp.na||0,emp.ins||0,0,0,0,0,0,0,0,0,0]);
+    });
+    var ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Payroll');
+    XLSX.writeFile(wb,'payroll_template.xlsx');
+    toast('تم تحميل القالب','ok');
+}
+
+function normalizeHeader(v){
+    return String(v||'').trim().toLowerCase().replace(/\s+/g,'_');
+}
+
+function toNum(v){
+    if(v===null||v===undefined||v==='')return 0;
+    var n=parseFloat(String(v).replace(/,/g,''));
+    return isNaN(n)?0:n;
+}
+
+function importSalaryExcel(ev){
+    var file=ev.target.files[0];
+    if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            var data=new Uint8Array(e.target.result);
+            var wb=XLSX.read(data,{type:'array'});
+            var ws=wb.Sheets[wb.SheetNames[0]];
+            var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+            if(rows.length<2){toast('الملف فارغ','er');return}
+            var headers=rows[0].map(normalizeHeader);
+            var m=parseInt(document.getElementById('sM').value),y=parseInt(document.getElementById('sY').value);
+            var added=0,updated=0,salaries=0;
+            rows.slice(1).forEach(function(row){
+                if(!row.some(function(x){return String(x).trim()!==''}))return;
+                var obj={};
+                headers.forEach(function(h,i){obj[h]=row[i]});
+                var id=String(obj.employee_id||obj.id||'').trim();
+                if(!id)return;
+                var emp=gE(id);
+                var empData={
+                    id:id,
+                    nm:String(obj.name||obj.employee_name||obj.nm||'').trim(),
+                    dp:String(obj.department||obj.dp||'').trim(),
+                    ps:String(obj.position||obj.job_title||obj.ps||'').trim(),
+                    jd:String(obj.join_date||obj.jd||'').trim(),
+                    bs:toNum(obj.basic_salary||obj.bs),
+                    ho:toNum(obj.housing_allowance||obj.ho),
+                    tr:toNum(obj.transport_allowance||obj.tr),
+                    na:toNum(obj.nature_allowance||obj.na),
+                    ins:toNum(obj.insurance||obj.ins),
+                    wp:String(obj.whatsapp||obj.phone||obj.wp||'').replace(/[^0-9]/g,'')
+                };
+                if(!emp){
+                    if(!empData.nm||!empData.dp||!empData.ps||empData.bs<=0)return;
+                    D.em.push(empData);
+                    added++;
+                }else{
+                    emp.nm=empData.nm||emp.nm;
+                    emp.dp=empData.dp||emp.dp;
+                    emp.ps=empData.ps||emp.ps;
+                    emp.jd=empData.jd||emp.jd;
+                    if(empData.bs>0||obj.basic_salary!==''||obj.bs!=='')emp.bs=empData.bs;
+                    emp.ho=empData.ho;
+                    emp.tr=empData.tr;
+                    emp.na=empData.na;
+                    emp.ins=empData.ins;
+                    if(empData.wp)emp.wp=empData.wp;
+                    updated++;
+                }
+                var salary={
+                    eid:id,m:m,y:y,
+                    ov:toNum(obj.overtime||obj.ov),
+                    bo:toNum(obj.bonus||obj.bo),
+                    co:toNum(obj.commission||obj.co),
+                    oe:toNum(obj.other_earnings||obj.oe),
+                    tx:toNum(obj.tax||obj.tx),
+                    ab:toNum(obj.absence_deduction||obj.ab),
+                    ad:toNum(obj.advance||obj.ad),
+                    lo:toNum(obj.loan_installment||obj.lo),
+                    od:toNum(obj.other_deductions||obj.od)
+                };
+                var i=D.sa.findIndex(function(x){return x.eid===id&&x.m==m&&x.y==y});
+                if(i>-1)D.sa[i]=salary; else D.sa.push(salary);
+                salaries++;
+            });
+            sv();
+            rEmps();
+            rSals();
+            rWs();
+            toast('تم استيراد الإكسل: '+salaries+' راتب، '+added+' موظف جديد، '+updated+' موظف محدث','ok');
+        }catch(err){
+            console.error(err);
+            toast('تعذر قراءة ملف الإكسل','er');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+    ev.target.value='';
+}
+
+/* الإعدادات */
+function ldCfg(){document.getElementById('cfgN').value=D.cfg.name;document.getElementById('cfgC').value=D.cfg.cur;document.getElementById('cfgPh').value=D.cfg.cPh||'';document.getElementById('cfgPw').value='';document.getElementById('gsUrl').value=GS_URL||'';setCloudStatus(GS_URL?'رابط محفوظ':'غير مربوط',GS_URL?'ok':'er')}
+function svCfg(){
+    D.cfg.name=document.getElementById('cfgN').value.trim()||'الشركة';
+    D.cfg.cur=document.getElementById('cfgC').value;
+    D.cfg.cPh=document.getElementById('cfgPh').value.trim().replace(/[^0-9]/g,'');
+    var oldPass=lastAdminPass;
+    var pw=document.getElementById('cfgPw').value;if(pw)D.cfg.pass=pw;
+    if(saveCloudUrl()){
+        lastAdminPass=oldPass||document.getElementById('inP').value||D.cfg.pass;
+        sv();
+        if(pw)lastAdminPass=pw;
+    }
+    document.getElementById('sbN').textContent=D.cfg.name;document.getElementById('cPh').value=D.cfg.cPh||'';toast('تم حفظ الإعدادات','ok');
+}
+
+function expD(){var d={em:D.em,sa:D.sa,cfg:D.cfg};var b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='payroll_'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('تم التصدير','ok')}
+function impD(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){try{var d=JSON.parse(e.target.result);if(d.em)D.em=d.em;if(d.sa)D.sa=d.sa;if(d.cfg)D.cfg=d.cfg;sv();rEmps();toast('تم الاستيراد','ok')}catch(err){toast('ملف غير صالح','er')}};r.readAsText(f);ev.target.value=''}
+function clrD(){if(!confirm('مسح جميع البيانات؟'))return;D.em=[];D.sa=[];D.cfg=JSON.parse(JSON.stringify(dC));sv();ldCfg();rEmps();toast('تم المسح','inf')}
+
+/* بيانات تجريبية قديمة - لم تعد تُحمّل تلقائياً لأن التخزين أصبح على Google Sheet */
+function sample(){
+    if(D.em.length)return;
+    D.em=[
+        {id:'12325',nm:'حيدر اياد',dp:'القسم المالي',ps:'محاسب',jd:'2024-07-01',bs:1200000,ho:150000,tr:50000,na:0,ins:60000,wp:'9647709630919'},
+        {id:'12326',nm:'فاطمة الزهراء',dp:'قسم التقنية',ps:'مهندسة برمجيات',jd:'2023-03-15',bs:1500000,ho:200000,tr:60000,na:50000,ins:75000,wp:'964771234567'},
+        {id:'12327',nm:'أحمد بوزيد',dp:'الموارد البشرية',ps:'مسؤول HR',jd:'2022-01-10',bs:1100000,ho:130000,tr:45000,na:30000,ins:55000,wp:'964772345678'},
+        {id:'12328',nm:'سارة قاسمي',dp:'التسويق',ps:'مديرة التسويق',jd:'2021-09-01',bs:1600000,ho:220000,tr:65000,na:60000,ins:80000,wp:'964773456789'},
+        {id:'12329',nm:'يوسف حمادي',dp:'اللوجستيك',ps:'مسؤول مخازن',jd:'2023-11-20',bs:900000,ho:100000,tr:40000,na:20000,ins:45000,wp:''}
+    ];
+    var n=new Date(),m=n.getMonth()+1,y=n.getFullYear();
+    D.em.forEach(function(emp){D.sa.push({eid:emp.id,m:m,y:y,ov:0,bo:0,co:0,oe:0,tx:0,ab:0,ad:0,lo:0,od:0})});
+    sv();
+}
+
+ld();setTimeout(function(){updateBulkStatus('غير نشط')},0);
+</script>
+</body>
+</html>
